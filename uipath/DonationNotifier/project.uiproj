@@ -1,0 +1,6 @@
+{
+  "Name": "DonationNotifier",
+  "ProjectType": "Process",
+  "Description": "",
+  "MainFile": "Main.xaml"
+}
