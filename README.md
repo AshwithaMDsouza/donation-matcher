@@ -4,10 +4,10 @@ A web platform that connects donors with NGOs and community organisations based 
 quantity, location and urgency. It combines AI/ML matching, a chatbot, RPA (UiPath) and a database.
 
 ## Team
-| Anuj Shetty | 4SO24CB006 | 
-| Ashitha Koloth Shashidhar | 4SO24CB007 |
-| Ashton Nishan Fernandes | 4SO24CB008 | 
-| Ashwitha Monalisa Dsouza | 4SO24CB009 | 
+| Anuj Shetty 
+| Ashitha Koloth Shashidhar 
+| Ashton Nishan Fernandes
+| Ashwitha Monalisa Dsouza  
 
 ## Modules
 | 1 | Database, registration and item entry | `db.py`, `seed.py`, account and item routes in `app.py`, login/dashboard/browse in `static/index.html` |
@@ -84,6 +84,3 @@ If `USE_UIPATH` is not set, a Python scheduler runs the same automation every 5 
 - Location is limited to a fixed list of cities; add geocoding
 - Notifications are in-app and processed by the bot; add real email/SMS delivery
 - UiPath runs on demand; scheduling via Orchestrator is possible
-
-## Screenshots
-See `docs/screenshots/`.
