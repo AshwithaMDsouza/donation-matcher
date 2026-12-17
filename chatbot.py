@@ -63,7 +63,13 @@ def find_category(text):
 def fill(s, text):
     sl, ask = s["slots"], s.get("ask")
     cat, word = find_category(text)
-    nums = re.findall(r"\d+", text)
+    nums = re.findall(r"(?<![-\d])\d+", text)
+
+if nums and "quantity" not in sl and ask != "urgency":
+    quantity = int(nums[0])
+
+    if quantity > 0:
+        sl["quantity"] = quantity
     if cat and "category" not in sl:
         sl["category"] = cat
         if word and "item" not in sl:
