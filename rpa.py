@@ -14,8 +14,17 @@ REPORTS.mkdir(exist_ok=True)
 
 def send_notifications():
     """Email pending notifications if SMTP_* env vars are set, otherwise log to console."""
-    rows = db.q("SELECT n.id, n.message, u.email FROM notifications n JOIN users u ON u.id=n.user_id WHERE n.sent=0")
+
+    rows = db.q(
+        "SELECT n.id, n.message, u.email "
+        "FROM notifications n "
+        "JOIN users u ON u.id=n.user_id "
+        "WHERE n.sent=0"
+    )
+
     host = os.getenv("SMTP_HOST")
+    processed_count = 0
+
     for r in rows:
         if host:
             try:
@@ -24,17 +33,33 @@ def send_notifications():
                 m["From"] = os.getenv("SMTP_USER")
                 m["To"] = r["email"]
                 m.set_content(r["message"])
-                with smtplib.SMTP(host, int(os.getenv("SMTP_PORT", "587"))) as s:
+
+                with smtplib.SMTP(
+                    host, int(os.getenv("SMTP_PORT", "587"))
+                ) as s:
                     s.starttls()
-                    s.login(os.getenv("SMTP_USER"), os.getenv("SMTP_PASS"))
+                    s.login(
+                        os.getenv("SMTP_USER"),
+                        os.getenv("SMTP_PASS")
+                    )
                     s.send_message(m)
+
             except Exception as e:
                 print("Email failed:", e)
                 continue
+
         else:
             print(f"[notify -> {r['email']}] {r['message']}")
-        db.run("UPDATE notifications SET sent=1 WHERE id=?", (r["id"],))
-    return len(rows)
+
+        db.run(
+            "UPDATE notifications SET sent=1 WHERE id=?",
+            (r["id"],)
+        )
+
+        processed_count += 1
+
+    return processed_count
+
 
 
 def notify_unmatched():
