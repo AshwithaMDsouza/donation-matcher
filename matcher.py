@@ -26,28 +26,52 @@ def km(a, b):
     return 2 * 6371 * math.asin(math.sqrt(h))
 
 
+
 def score_pairs(donations, requests):
     """Return [(score, donation_id, request_id, qty)] sorted best-first."""
+
     if not donations or not requests:
         return []
-    texts = [f"{x['category']} {x['item']}".lower() for x in donations + requests]
-    # char n-grams make "jacket" ~ "jackets" ~ "winter jackets"
-    vec = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5)).fit(texts)
+
+    texts = [
+        f"{x['category']} {x['item']}".lower()
+        for x in donations + requests
+    ]
+
+    vec = TfidfVectorizer(
+        analyzer="char_wb",
+        ngram_range=(3, 5)
+    ).fit(texts)
+
     D = vec.transform(texts[:len(donations)])
     R = vec.transform(texts[len(donations):])
-    sim = cosine_similarity(R, D)  # requests x donations
+
+    sim = cosine_similarity(R, D)
     out = []
+
     for i, r in enumerate(requests):
         for j, d in enumerate(donations):
+
             if d["category"] != r["category"] or d["user_id"] == r["user_id"]:
                 continue
+
+            # Skip records with no available quantity
+            if d["remaining"] <= 0 or r["remaining"] <= 0:
+                continue
+
             qty = min(d["remaining"], r["remaining"])
-            s = (W["text"] * sim[i][j]
-                 + W["qty"] * qty / r["remaining"]
-                 + W["dist"] / (1 + km(d["city"], r["city"]) / 50)
-                 + W["urgency"] * r["urgency"] / 3)
+
+            s = (
+                W["text"] * sim[i][j]
+                + W["qty"] * qty / r["remaining"]
+                + W["dist"] / (1 + km(d["city"], r["city"]) / 50)
+                + W["urgency"] * r["urgency"] / 3
+            )
+
             out.append((s, d["id"], r["id"], qty))
+
     return sorted(out, reverse=True)
+
 
 
 def run_matching():
