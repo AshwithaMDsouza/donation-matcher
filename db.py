@@ -107,4 +107,4 @@ def add_request(user_id, category, item, quantity, urgency):
         "INSERT INTO requests(user_id,category,item,quantity,remaining,urgency,city) VALUES(?,?,?,?,?,?,?)",
         (user_id, category, item, quantity, quantity, urgency, u["city"])
     )
-)
+
