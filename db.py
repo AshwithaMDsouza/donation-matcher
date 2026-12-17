@@ -70,13 +70,41 @@ def notify(user_id, message):
     run("INSERT INTO notifications(user_id,message) VALUES(?,?)", (user_id, message))
 
 
+
 def add_donation(user_id, category, item, quantity):
+    quantity = int(quantity)
+    category = (category or "").strip()
+    item = (item or "").strip()
+
+    if quantity <= 0 or not category or not item:
+        raise ValueError("Donation must have a category, item, and positive quantity.")
+
     u = q("SELECT city FROM users WHERE id=?", (user_id,), one=True)
-    return run("INSERT INTO donations(user_id,category,item,quantity,remaining,city) VALUES(?,?,?,?,?,?)",
-               (user_id, category, item, quantity, quantity, u["city"]))
+
+    if not u:
+        raise ValueError("Donor account was not found.")
+
+    return run(
+        "INSERT INTO donations(user_id,category,item,quantity,remaining,city) VALUES(?,?,?,?,?,?)",
+        (user_id, category, item, quantity, quantity, u["city"])
+    )
 
 
 def add_request(user_id, category, item, quantity, urgency):
+    quantity = int(quantity)
+    category = (category or "").strip()
+    item = (item or "").strip()
+
+    if quantity <= 0 or not category or not item:
+        raise ValueError("Request must have a category, item, and positive quantity.")
+
     u = q("SELECT city FROM users WHERE id=?", (user_id,), one=True)
-    return run("INSERT INTO requests(user_id,category,item,quantity,remaining,urgency,city) VALUES(?,?,?,?,?,?,?)",
-               (user_id, category, item, quantity, quantity, urgency, u["city"]))
+
+    if not u:
+        raise ValueError("Recipient account was not found.")
+
+    return run(
+        "INSERT INTO requests(user_id,category,item,quantity,remaining,urgency,city) VALUES(?,?,?,?,?,?,?)",
+        (user_id, category, item, quantity, quantity, urgency, u["city"])
+    )
+)
